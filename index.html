@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>上古文明对照</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+/* VOICE everyday study, calm and exact
+   IDEA a museum chronology wall with a wall map beside it: lanes in order of founding, gold "now" line, the map lights up whoever is alive at that year
+   PICTURE the lane chart at true time scale, plus a schematic map from the Mediterranean to the Yellow River
+   COLOUR white wall; lapis, Nile teal, Indus terracotta, bronze green, slate, Tyrian purple, Persian rose; gold cursor
+   TYPE Noto Serif SC 900 display + Noto Sans SC text
+   LAYOUT title + filters, full-width lanes (fit to screen by default), then map | 此时各地 + detail; stacked on phone */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#14120f);--ink:light-dark(#1b1712,#efe9df);--mute:light-dark(#6b6358,#a59c8f);
+--line:light-dark(#e6e0d6,#2f2b25);--panel:light-dark(#f7f4ee,#1d1a16);--gold:light-dark(#b8860b,#e0b24a);
+--sea:light-dark(#dbe8ef,#1b2a33);--land:light-dark(#f4efe4,#221f1a);--river:light-dark(#5f93b5,#6aa3c7);
+--m:light-dark(#2448a3,#6f8fe0);--e:light-dark(#1f7069,#5cb3aa);--i:light-dark(#ad4422,#e27f5c);--c:light-dark(#566f22,#9fbb63);
+--x:light-dark(#56606d,#9aa4b1);--p:light-dark(#7a2a6a,#c578b4);--s:light-dark(#9a3150,#e07a96)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(3vw,16px,env(safe-area-inset-right,0px)) 16px max(3vw,16px,env(safe-area-inset-left,0px))}
+h1{font:900 clamp(32px,5vw,50px)/1.05 "Noto Serif SC",serif;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+.lead{margin:0;color:var(--mute);max-width:52em}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.chip{font:500 15px/1 inherit;font-family:inherit;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,.zm:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.sp{flex:1}
+.zm{min-width:44px;height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px/1 inherit;font-family:inherit;cursor:pointer}
+.pillar{margin:12px 0 0;padding:12px 16px;background:var(--panel);border-radius:10px;max-width:70em;font-size:15px}
+.scroll{overflow-x:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line);scrollbar-width:thin}
+.track{position:relative}
+.row{display:flex}
+.ll{position:sticky;left:0;z-index:4;width:var(--lw);flex:none;background:var(--bg);border-right:1px solid var(--line);padding:10px 10px 0 max(16px,env(safe-area-inset-left,0px));font-weight:700;font-size:15px;line-height:1.3}
+.ll small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.ll i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:1px}
+.lr{position:relative;flex:none}
+.axis .lr,.axis .ll{height:34px}
+.tick{position:absolute;top:0;bottom:0;border-left:1px solid var(--line);font-size:13px;color:var(--mute);padding:8px 0 0 6px;white-space:nowrap}
+.lane{border-top:1px solid var(--line)}
+.lane .lr,.lane .ll{height:var(--lh)}
+.era{position:absolute;top:8px;height:34px;border-radius:5px;color:#fff;font-size:14px;font-weight:700;line-height:34px;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.era span{font-weight:400;opacity:.85;margin-left:6px;font-size:13px}
+.era.sel{outline:3px solid var(--gold);outline-offset:1px}
+.ev{position:absolute;top:46px;cursor:pointer;white-space:nowrap;font-size:13px;line-height:18px}
+.ev b{position:absolute;left:-5px;top:0;width:10px;height:10px;transform:rotate(45deg);border:2px solid var(--bg);background:var(--k)}
+.ev em{position:absolute;left:-6px;font-style:normal;padding:0 4px;border-radius:3px;background:var(--bg)}
+.ev.sel em{background:var(--gold);color:#1b1712;font-weight:700}
+.ev.dim,.lk.dim{opacity:.18}
+.ev:not(.dim).hot em{font-weight:700;color:var(--k)}
+.ov{position:absolute;top:0;pointer-events:none;z-index:2}
+.ov line{stroke:var(--mute);stroke-width:1.6;fill:none;opacity:.55}
+.ov .lk text{fill:var(--mute);font-size:12px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.ov .on line{stroke:var(--ink);opacity:1}
+.ov .on text{fill:var(--ink);font-weight:700}
+.cur{position:absolute;top:0;bottom:0;width:0;border-left:2px solid var(--gold);z-index:3;pointer-events:none}
+.cur span{position:absolute;top:6px;left:4px;background:var(--gold);color:#1b1712;font-size:13px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+h2{font:900 24px/1.15 "Noto Serif SC",serif;margin:0 0 10px}
+.mapw{overflow-x:auto;border-radius:12px;background:var(--sea)}
+.map{position:relative;min-width:640px}
+.map svg{display:block;width:100%}
+.map .lnd{fill:var(--land)}
+.map .sea{fill:var(--sea)}
+.map .riv{fill:none;stroke:var(--river);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.map .rg{transition:opacity .3s}
+.map .rg.off{opacity:.35}
+.map text{font-size:13px;paint-order:stroke;stroke:var(--land);stroke-width:4px;fill:var(--ink)}
+.map .sl{fill:var(--river);font-size:12px;stroke:var(--sea)}
+.map .ar{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-dasharray:6 4}
+.map .yr{font:700 15px "Noto Sans SC",sans-serif;fill:var(--gold)}
+.now{list-style:none;margin:0;padding:0}
+.now li{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.now .n{font-weight:700;color:var(--k)}
+.now .t{font-weight:700}
+.now .s{color:var(--mute);font-size:14px}
+.det{background:var(--panel);border-radius:12px;padding:18px 20px;border-left:6px solid var(--k);margin-top:18px}
+.det .yr{color:var(--mute);font-size:14px;margin:0}
+.det h3{font:900 26px/1.15 "Noto Serif SC",serif;margin:4px 0 10px;color:var(--k)}
+.det p{margin:0 0 8px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tags span{font-size:13px;border:1px solid var(--line);border-radius:12px;padding:1px 10px;background:var(--bg)}
+blockquote{margin:0;font:600 clamp(18px,2.4vw,24px)/1.5 "Noto Serif SC",serif;max-width:40em}
+blockquote cite{display:block;font:400 14px/1.4 "Noto Sans SC",sans-serif;color:var(--mute);margin-top:8px;font-style:normal}
+.foot{border-top:1px solid var(--line);padding-bottom:40px;margin-top:12px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.sp{flex-basis:100%;height:0}}
+@media(prefers-reduced-motion:no-preference){.cur{transition:left .35s ease}}
+</style>
+</head>
+<body>
+<header class="band">
+<h1>上古文明对照</h1>
+<p class="lead">公元前 3500 到前 500 年。泳道按文明形成的先后排：两河、埃及、印度、中国、赫梯、腓尼基、波斯。点时间轴上任意位置，金线停在那一年，下面的地图会亮起"此时还在"的文明。</p>
+<div class="bar" role="group" aria-label="按文明支柱筛选">
+<button class="chip" data-f="all" aria-pressed="true">全部</button>
+<button class="chip" data-f="文字" aria-pressed="false">文字</button>
+<button class="chip" data-f="宗教" aria-pressed="false">宗教</button>
+<button class="chip" data-f="商业" aria-pressed="false">商业</button>
+<button class="chip" data-f="技术" aria-pressed="false">技术</button>
+<button class="chip" data-f="交往" aria-pressed="false">交往</button>
+<span class="sp"></span>
+<button class="zm" id="zo" aria-label="缩小时间轴">−</button>
+<button class="zm" id="zf">全览</button>
+<button class="zm" id="zi" aria-label="放大时间轴">+</button>
+</div>
+<p class="pillar" id="pillar"></p>
+</header>
+<div class="scroll" id="sc"><div class="track" id="tr"></div></div>
+<p class="hint band" style="padding-block:0">默认全览；按 + 放大看细节，放大后左右滑动。年代取通行说法，多为约数；中国一栏是参照。</p>
+<section class="band two">
+<div>
+<h2 id="maph">地域位置</h2>
+<div class="mapw"><div class="map" id="map"><svg id="ms" aria-label="上古文明地域示意图"></svg></div></div>
+<p class="hint">示意图，海岸线是大概的。亮着的是金线那一年还在的文明；虚线箭头是那几十年里发生的征伐。</p>
+</div>
+<div><h2 id="nowh">此时各地</h2><ul class="now" id="now"></ul><div class="det" id="det"></div></div>
+</section>
+<section class="band foot">
+<blockquote>意音各成孤岛，字母乘风远航；众神林立，独生一神；工具一换，拿得人就换了。<cite>Thinkray · 上古文明的底座 · 核心洞察</cite></blockquote>
+</section>
+<script>
+{
+const Y0=-3500,Y1=-500;
+const LANES=[
+{id:'m',n:'两河',s:'约前3500',g:[44.2,33.2],nl:[47.8,35.4,'start']},
+{id:'e',n:'埃及',s:'约前3100',g:[31.3,27],nl:[28.6,26.2,'end']},
+{id:'i',n:'印度',s:'约前2600',g:[71,29.5],nl:[75.5,33.2,'start']},
+{id:'c',n:'中国',s:'约前2070 · 参照',g:[112,35.2],nl:[112,31.4,'middle']},
+{id:'x',n:'赫梯',s:'约前1650',g:[34.6,39.6],nl:[31.2,39.4,'end']},
+{id:'p',n:'腓尼基',s:'约前1500',g:[35.4,33.8],nl:[33.6,33.4,'end']},
+{id:'s',n:'波斯',s:'约前550',g:[53,30],nl:[55.5,32.6,'start']}];
+const ERAS=[
+['m',-3500,-2334,'苏美尔','下游南部 · 城邦','首建城邦；留下三大基石：楔形文字、六十进制、大洪水传说。被阿卡德征服，乌尔第三王朝短暂复兴后消亡。',[['乌尔',46.1,31]]],
+['m',-2334,-2154,'阿卡德','萨尔贡','萨尔贡征服苏美尔，建立人类首个跨民族帝国。',[['阿卡德',44.3,33.1]]],
+['m',-2112,-2004,'乌尔复兴','苏美尔','苏美尔人最后一次复兴（乌尔第三王朝），之后退出历史舞台。',[['乌尔',46.1,31]]],
+['m',-1894,-1595,'古巴比伦','汉谟拉比','中部巴比伦崛起。汉谟拉比统一两河，颁布《汉谟拉比法典》，宣扬王权与等级神授。',[['巴比伦',44.4,32.5]]],
+['m',-911,-612,'亚述','上游北部 · 军国','北部崛起、四处征伐的铁血军国：灭北国以色列、压服犹大、令腓尼基纳贡、短暂占领埃及；同时建起大型泥板图书馆。',[['尼尼微',43.2,36.4]]],
+['m',-612,-539,'新巴比伦','尼布甲尼撒二世','迦勒底人联合米底灭亚述；巴比伦之囚、空中花园；终亡于波斯。',[['巴比伦',44.4,32.5]]],
+['e',-3100,-2686,'早王朝','统一','上下埃及统一，圣书体出现。（PPT 未单列，作衔接）',[['孟菲斯',31.25,29.85]]],
+['e',-2686,-2181,'古王国','金字塔时代','法老神权最强，兴建金字塔；后期内乱衰落。',[['孟菲斯·吉萨',31.2,29.9]]],
+['e',-2055,-1650,'中王国','首次复兴','重新统一、恢复秩序；后再度分裂，遭外族侵扰。',[['底比斯',32.65,25.7]]],
+['e',-1550,-1069,'新王国','鼎盛与转折','与赫梯争霸平分秋色；惨胜海上民族后国力暴跌、向内收缩。',[['底比斯',32.65,25.7]]],
+['e',-1069,-525,'后期','亚述掠 · 波斯灭','分裂与外族统治交替；遭亚述短暂占领后复国，终被波斯征服吞并。',[['塞易斯',30.8,31]]],
+['i',-2600,-1900,'哈拉帕','本土城市文明','双子大城哈拉帕、摩亨佐-达罗：街道横平竖直、统一砖尺寸、家家有下水道；罕见王宫神庙与战争痕迹。',[['哈拉帕',72.9,30.6],['摩亨佐-达罗',68.1,27.3]]],
+['i',-1900,-1500,'断裂期','毁灭成谜','城市消失。猜想有河道改道、干旱、地震、洪水或外族入侵，至今无定论。',[]],
+['i',-1500,-500,'吠陀时代','雅利安迁入','游牧的雅利安人经开伯尔山口入南亚，带来吠陀信仰；祭司婆罗门，渐成种姓制度。哈拉帕 ≠ 雅利安。',[['恒河上游',78,29.6],['开伯尔山口',71.1,34.1]]],
+['c',-2070,-1600,'夏','传说与考古之间','传统纪年中的第一个王朝，考古上与二里头文化相关，仍有争议。',[['二里头',112.7,34.7]]],
+['c',-1600,-1046,'商','甲骨文 · 青铜','甲骨文成熟，青铜铸造发达。',[['殷墟',114.3,36.1]]],
+['c',-1046,-771,'西周','礼乐宗法','分封与宗法礼乐。',[['镐京',108.9,34.2]]],
+['c',-770,-500,'春秋','诸侯争霸','王室衰微，诸侯争霸；铁器开始出现。',[['洛邑',112.45,34.62]]],
+['x',-1650,-1180,'赫梯','小亚细亚','东地中海较早掌握冶铁的强国；与埃及在卡迭石争霸，约前 1180 年在青铜时代大崩溃中瓦解。',[['哈图沙',34.6,40]]],
+['p',-1500,-539,'腓尼基城邦','推罗 · 西顿 · 比布鲁斯','分散城邦，没有统一王权；靠航海、殖民与手工业致富。先后向亚述、新巴比伦纳贡换自治，最后归入波斯。',[['推罗',35.2,33.3],['迦太基',10.3,36.8,-814]]],
+['s',-550,-500,'波斯','居鲁士','居鲁士建波斯帝国，先后灭新巴比伦与埃及；信仰善恶二元，宽容被征服者。',[['帕萨尔加德',53.2,30.2]]]];
+const EVS=[
+['cun','m',-3200,'楔形文字',['文字'],'苏美尔人用芦苇笔在泥板上压出楔形符号。意音文字：以表意为主，也含表音、形声。'],
+['brz','m',-3000,'青铜冶炼',['技术'],'青铜要铜加锡，锡矿稀少，得靠贸易网。谁控制贸易，谁才铸得起兵器，于是催生了城市与王权。'],
+['sar','m',-2334,'萨尔贡称霸',[],'阿卡德的萨尔贡征服苏美尔诸城邦，建立首个跨民族帝国。'],
+['ham','m',-1754,'汉谟拉比法典',['宗教'],'刻在石柱上的成文法，开头写神授王权；同罪不同罚，等级分明。此时埃及在中王国晚期，印度河的城市正在消失，中国是夏。'],
+['isr','m',-722,'灭北国以色列',[],'亚述征服叙利亚，灭北国以色列。'],
+['lib','m',-650,'泥板图书馆',['文字'],'亚述巴尼拔在尼尼微收集上万块泥板，铁血之外也重文治。'],
+['exi','m',-586,'巴比伦之囚',['宗教'],'新巴比伦攻灭犹大，把犹太人掳到巴比伦。'],
+['hie','e',-3200,'圣书体',['文字'],'埃及象形文字，同样是意音文字，不是纯表意。'],
+['pyr','e',-2560,'胡夫金字塔',['宗教'],'古王国法老神权的顶点。'],
+['bod','e',-1550,'《亡灵书》',['宗教'],'来世信仰的核心配套：木乃伊、《亡灵书》，重视死后审判与永生。'],
+['kad','e',-1274,'卡迭石战役',[],'埃及与赫梯平分秋色，之后签下人类现存最早的和平条约。'],
+['sea','e',-1177,'海上民族',[],'帝国时代的终点：埃及虽然打赢，却再无力向外争霸。赫梯也在这场大动荡里瓦解。'],
+['asy','e',-671,'亚述攻入',[],'亚述短暂占领埃及，只是劫掠，没有灭国，埃及随后复国。'],
+['per','e',-525,'波斯征服',[],'波斯长期吞并埃及，设为行省。'],
+['ins','i',-2600,'印章文字',['文字'],'印章很多，文字至今未破译。'],
+['urb','i',-2500,'下水道与大浴池',['技术'],'统一砖尺寸、横平竖直的街道、家家有下水道。'],
+['khy','i',-1500,'经开伯尔山口南下',[],'北面有喜马拉雅屏障，三面环海；唯一大缺口开伯尔山口。雅利安人及后世征服者都由此攻入。'],
+['ved','i',-1200,'吠陀 · 婆罗门',['宗教'],'吠陀信仰与祭司阶层，种姓制度逐渐固化，用来区分征服者与原住民。'],
+['ora','c',-1250,'甲骨文',['文字'],'商代甲骨文，同样是意音文字。'],
+['cst','c',-600,'生铁铸造',['技术'],'比东地中海晚约千年，却凭更高炉温直接进入生铁时代。'],
+['iro','x',-1400,'赫梯冶铁',['技术'],'铁矿到处都有，铁器一旦普及，兵器大众化，催生步兵方阵。东地中海率先炼铁。'],
+['byb','p',-1200,'比布鲁斯商港',['商业'],'纸草经比布鲁斯 Byblos 转运，希腊人就用这个地名称"书"，后来有了 Bible。'],
+['alp','p',-1050,'腓尼基字母',['文字','商业'],'剥离出纯语音字母，约 22 个辅音符号，识字普及，打破书吏垄断。随商船传遍地中海沿岸，是后来希腊字母的祖先。'],
+['tri','p',-850,'向亚述纳贡',['商业'],'用纳贡换取海上商贸自治。'],
+['car','p',-814,'建迦太基',['商业'],'推罗人在北非建殖民城邦迦太基。'],
+['ret','s',-539,'犹太人归回',['宗教'],'波斯灭新巴比伦后，犹太人获准归回。之后犹太文献吸收波斯元素：天使、撒旦、末日审判、复活。唯一神信仰由此成形，是信仰史的关键转折。'],
+['zor','s',-520,'二元论',['宗教'],'波斯的光明对黑暗、善对恶，宽容被征服者。']];
+const LINKS=[
+['x',-1274,'e','卡迭石'],
+['x',-1400,'m','铁器东传'],
+['p',-850,'m','纳贡'],
+['m',-671,'e','亚述攻入'],
+['s',-539,'m','灭巴比伦'],
+['s',-525,'e','灭埃及']];
+const PIL={
+all:'七条泳道，同一把尺子，按形成先后排。先看同一时刻各家在做什么，再点筛选看四大支柱怎么贯穿；点「交往」会画出文明之间的战争与纳贡。',
+'文字':'意音各成孤岛：楔形、圣书体、甲骨文都不是纯表意，印度河文字至今未破译。腓尼基人剥出纯语音字母，约 22 个符号，识字从此普及，是分水岭。',
+'宗教':'上古普遍是拟人多神，神有情绪会争斗。犹太教确立唯一神，是关键转折；波斯是光明对黑暗的二元论。巴比伦归回后，犹太文献吸收了天使、撒旦、末日审判、复活。',
+'商业':'腓尼基：分散城邦、没有统一王权，靠航海殖民和手工业致富；向亚述、新巴比伦纳贡换自治；字母随商船远航。',
+'技术':'石器人人可得，权力分散；青铜靠锡矿贸易网，控贸易者铸得起兵器，催生城市与王权；铁矿广布，兵器大众化，催生步兵方阵。演进并不同步。',
+'交往':'竖箭头是文明之间的碰撞：战争、纳贡、征服。注意埃及挨的箭头最多：东北的西奈半岛是它唯一的缺口。'};
+let zi=0,F='all',YR=-1754,SEL={k:'ev',id:'ham'};
+const LW=window.innerWidth<600?84:120,LH=112,AX=34;
+const tr=document.getElementById('tr'),sc=document.getElementById('sc'),ms=document.getElementById('ms');
+const PAD=120,ZW=()=>[Math.max(520,sc.clientWidth-LW-PAD-4),1800,2600,3600][zi];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yl=y=>'前'+(-y);
+let W=1500;
+const X=y=>(y-Y0)/(Y1-Y0)*W;
+const li=id=>LANES.findIndex(l=>l.id===id);
+const eraAt=(id,y)=>ERAS.find(e=>e[0]===id&&y>=e[1]&&y<e[2]);
+function rows(){
+  const out={};
+  LANES.forEach(l=>{
+    const end=[-1e9,-1e9,-1e9];
+    EVS.filter(e=>e[1]===l.id).sort((a,b)=>a[2]-b[2]).forEach(e=>{const x=X(e[2]),w=e[3].length*13+14;let r=end.findIndex(v=>v<x-8);if(r<0)r=end.indexOf(Math.min(...end));end[r]=x+w;out[e[0]]=r});
+  });
+  return out;
+}
+function render(){
+  W=ZW();
+  tr.style.setProperty('--lw',LW+'px');tr.style.setProperty('--lh',LH+'px');
+  tr.style.width=(LW+W+PAD)+'px';
+  const R=rows(),step=W<900?500:250;
+  let h='<div class="row axis"><div class="ll"></div><div class="lr" style="width:'+(W+PAD)+'px">';
+  for(let y=Y0;y<=Y1-step;y+=step)h+='<div class="tick" style="left:'+X(y)+'px">'+yl(y)+'</div>';
+  h+='</div></div>';
+  LANES.forEach(l=>{
+    h+='<div class="row lane" style="--k:var(--'+l.id+')"><div class="ll"><i style="background:var(--'+l.id+')"></i>'+esc(l.n)+'<small>'+esc(l.s)+'</small></div><div class="lr" style="width:'+(W+PAD)+'px">';
+    ERAS.filter(e=>e[0]===l.id).forEach((e,k)=>{const w=X(e[2])-X(e[1])-2,id=l.id+k;
+      h+='<div class="era'+(SEL.k==='era'&&SEL.id===id?' sel':'')+'" data-era="'+id+'" title="'+esc(e[3]+' '+yl(e[1])+'–'+yl(e[2]))+'" style="left:'+X(e[1])+'px;width:'+w+'px;background:var(--'+l.id+')">'+(w>34?esc(e[3])+(w>160?'<span>'+esc(e[4])+'</span>':''):'')+'</div>'});
+    EVS.filter(e=>e[1]===l.id).forEach(e=>{
+      const dim=F==='交往'||(F!=='all'&&!e[4].includes(F));
+      h+='<div class="ev'+(dim?' dim':'')+(F!=='all'&&!dim?' hot':'')+(SEL.k==='ev'&&SEL.id===e[0]?' sel':'')+'" data-ev="'+e[0]+'" style="left:'+X(e[2])+'px"><b></b><em style="top:'+(16+R[e[0]]*19)+'px">'+esc(e[3])+'</em></div>'});
+    h+='</div></div>';
+  });
+  const TH=AX+LANES.length*LH;
+  h+='<svg class="ov" style="left:'+LW+'px;width:'+W+'px;height:'+TH+'px" viewBox="0 0 '+W+' '+TH+'"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>';
+  if(F==='交往')LINKS.forEach(L=>{const a=li(L[0]),b=li(L[2]),x=X(L[1]),ya=AX+a*LH+(a<b?42:8),yb=AX+b*LH+(a<b?6:44);
+    const cls=F==='交往'?'lk on':(F==='all'?'lk':'lk dim');
+    h+='<g class="'+cls+'" style="color:var(--'+(F==='交往'?'ink':'mute')+')"><line x1="'+x+'" y1="'+ya+'" x2="'+x+'" y2="'+yb+'" stroke-dasharray="5 4" marker-end="url(#ah)"/><text x="'+(x+6)+'" y="'+(yb+(a<b?-8:16))+'">'+esc(L[3])+'</text></g>'});
+  h+='</svg><div class="cur" style="left:'+(LW+X(YR))+'px"><span>'+yl(YR)+'</span></div>';
+  tr.innerHTML=h;tr.style.height=TH+'px';
+  side();drawMap();
+}
+function side(){
+  document.getElementById('nowh').textContent='公元'+yl(YR)+'年 · 此时各地';
+  document.getElementById('now').innerHTML=LANES.map(l=>{const e=eraAt(l.id,YR);
+    const ev=EVS.filter(v=>v[1]===l.id&&Math.abs(v[2]-YR)<=60).sort((a,b)=>Math.abs(a[2]-YR)-Math.abs(b[2]-YR))[0];
+    return '<li style="--k:var(--'+l.id+')"><span class="n">'+esc(l.n)+'</span><span><span class="t">'+(e?esc(e[3]):'—')+'</span> <span class="s">'+(e?esc(e[4]):'空档或尚未登场')+(ev?' · 附近：'+esc(ev[3])+'（'+yl(ev[2])+'）':'')+'</span></span></li>'}).join('');
+  let t,ln,y,txt,tags=[];
+  if(SEL.k==='ev'){const e=EVS.find(v=>v[0]===SEL.id);t=e[3];ln=e[1];y=yl(e[2])+'年';txt=e[5];tags=e[4]}
+  else{const L=SEL.id[0],e=ERAS.filter(v=>v[0]===L)[+SEL.id.slice(1)];t=e[3];ln=L;y=yl(e[1])+'–'+yl(e[2])+'年 · '+e[4];txt=e[5]}
+  const d=document.getElementById('det');d.style.setProperty('--k','var(--'+ln+')');
+  d.innerHTML='<p class="yr">'+esc(LANES[li(ln)].n)+' · '+esc(y)+'</p><h3>'+esc(t)+'</h3><p>'+esc(txt)+'</p>'+(tags.length?'<div class="tags">'+tags.map(g=>'<span>'+esc(g)+'</span>').join('')+'</div>':'');
+  document.getElementById('pillar').textContent=PIL[F];
+}
+const SEAS=[
+[[5,38],[10,37.5],[12,38],[15,38.2],[16,40],[18.5,40.2],[19.5,41.8],[20.5,39],[22.5,37],[23.5,38.5],[22.8,40.5],[26.2,40.6],[27,38.5],[28,36.8],[30.5,36.4],[32.8,36.1],[36,36.8],[35.8,34.5],[35,33],[34.3,31.3],[32.3,31.2],[31,31.6],[29.8,31.2],[25.5,31.6],[20.2,32.4],[19.8,30.6],[15.5,31.3],[11,33.4],[10.2,36.8],[5,37]],
+[[27.6,41.3],[28.2,43.7],[30,45],[33.5,44.6],[36.8,45],[39.5,44],[41.6,41.6],[37,41.1],[33.5,42],[30,41.2]],
+[[47.2,45],[50.3,44.6],[51,42.6],[53,41],[53.8,38],[52.5,36.8],[50,37.3],[49,38.5],[49.5,40.6],[47.6,42.6]],
+[[32.5,29.9],[33.5,28],[35,26],[37.2,22],[39,19],[41,16],[43.4,12.6],[42.8,13.2],[42,15],[40.5,15.6],[38.5,18],[36.5,22],[35,24],[34,27]],
+[[48,30],[50,29.6],[51.3,27.9],[53.5,26.6],[56.4,27.1],[56.3,26.2],[54,24.3],[52,24],[51.2,25.5],[49.8,26.8],[48.5,28.3]],
+[[43.4,10],[43.4,12.6],[45,13],[52,16],[57,18.8],[59.8,22.4],[58.5,23.7],[57,24.8],[57.6,25.6],[61.6,25.2],[66.6,25.4],[68.4,23.6],[70.2,22.4],[72.8,19],[73.8,15.4],[75.6,11.5],[76.3,10]],
+[[80,10],[80.3,13],[82.2,17],[84.8,19.4],[87,21.5],[89,21.9],[91.6,22.6],[92.4,20.6],[94.2,18],[97.5,16.5],[98.4,13],[99.2,10]],
+[[117.8,39],[119.3,39.4],[121,40.9],[122.3,40.4],[121.2,39],[122.6,37.4],[120.6,36.4],[119.3,34.9],[120.8,32.6],[121.9,30.9],[122,29],[125,29],[125,40.6],[123,39.8],[121.6,39.6]]];
+const RIVERS=[
+[[31.2,30.2],[31,27.4],[32.7,25.6],[32.9,24.1],[31.6,22],[30.6,19.6],[32.5,15.6],[33,13]],
+[[38.6,39.4],[38.2,37],[38.6,36],[40.2,35],[42,34.3],[44,32.6],[46,31.1],[47.6,30.4]],
+[[40.2,38.3],[42.2,37.1],[43.2,36.3],[43.6,34.6],[44.4,33.3],[46.2,32],[47.6,30.4]],
+[[75,35.5],[73,34.6],[72,33],[71.3,30.6],[69.8,28],[68.3,25.6],[67.6,24.2]],
+[[78.2,30],[79.6,27.2],[82.6,25.3],[85.2,25.6],[88,24],[89.4,22.4]],
+[[101,35.5],[103.7,36],[106,38.6],[107,40.6],[110,40.5],[110.5,38],[110.4,35],[113,34.8],[116,35.9],[118.4,37.7]]];
+const SEALAB=[['地中海',18,34.6],['红海',37.8,20.8],['波斯湾',51.3,27.6],['阿拉伯海',63,17],['孟加拉湾',88,17.5],['黑海',35,43.3],['尼罗河',28.4,22.6],['印度河',67.4,24.2],['黄河',103.5,38.5]];
+function drawMap(){
+  const Wm=ms.parentNode.clientWidth,Hm=Math.round(Wm/2.55);
+  const L0=4,L1=126,A0=45.5,A1=14;
+  const P=(lo,la)=>[((lo-L0)/(L1-L0)*Wm).toFixed(1),((A0-la)/(A0-A1)*Hm).toFixed(1)];
+  const pts=a=>a.map(p=>P(p[0],p[1]).join(',')).join(' ');
+  let h='<rect class="lnd" width="'+Wm+'" height="'+Hm+'"/>';
+  SEAS.forEach(s=>h+='<polygon class="sea" points="'+pts(s)+'"/>');
+  RIVERS.forEach(r=>h+='<polyline class="riv" points="'+pts(r)+'"/>');
+  SEALAB.forEach(s=>{const p=P(s[1],s[2]);h+='<text class="sl" x="'+p[0]+'" y="'+p[1]+'" text-anchor="middle">'+s[0]+'</text>'});
+  LANES.forEach(l=>{const era=eraAt(l.id,YR),on=!!era,g=P(l.g[0],l.g[1]),nl=P(l.nl[0],l.nl[1]);
+    h+='<g class="rg'+(on?'':' off')+'">'+(on?'<circle cx="'+g[0]+'" cy="'+g[1]+'" r="'+Math.max(14,Wm/36).toFixed(1)+'" fill="var(--'+l.id+')" opacity=".2"/>':'');
+    if(on)era[6].filter(c=>!c[3]||YR>=c[3]).forEach(c=>{const p=P(c[1],c[2]);h+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.5" fill="var(--'+l.id+')"/><text x="'+(+p[0]+7)+'" y="'+(+p[1]+4)+'">'+esc(c[0])+'</text>'});
+    h+='<text x="'+nl[0]+'" y="'+nl[1]+'" text-anchor="'+l.nl[2]+'" style="font-weight:700;font-size:15px;fill:var(--'+l.id+')">'+esc(l.n)+(on?' · '+esc(era[3]):'')+'</text></g>'});
+  LINKS.filter(L=>Math.abs(L[1]-YR)<=60).forEach(L=>{const a=LANES[li(L[0])].g,b=LANES[li(L[2])].g;const p=P(a[0],a[1]),q=P(b[0],b[1]);
+    const mx=(+p[0]+ +q[0])/2,my=Math.min(+p[1],+q[1])-Hm*.12;
+    h+='<path class="ar" d="M'+p[0]+' '+p[1]+' Q'+mx.toFixed(1)+' '+my.toFixed(1)+' '+q[0]+' '+q[1]+'" marker-end="url(#mah)"/><text x="'+mx.toFixed(1)+'" y="'+(my+4).toFixed(1)+'" text-anchor="middle" style="font-weight:700">'+esc(L[3])+'</text>'});
+  h+='<text class="yr" x="14" y="'+(Hm-14)+'">公元'+yl(YR)+'年</text>';
+  ms.setAttribute('viewBox','0 0 '+Wm+' '+Hm);ms.setAttribute('height',Hm);
+  ms.innerHTML='<defs><marker id="mah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>'+h;
+}
+tr.addEventListener('click',ev=>{
+  const lr=tr.querySelector('.lane .lr');if(!lr)return;
+  const x=ev.clientX-lr.getBoundingClientRect().left;if(x<0)return;
+  const e=ev.target.closest('.ev'),a=ev.target.closest('.era');
+  if(e){SEL={k:'ev',id:e.dataset.ev};YR=EVS.find(v=>v[0]===SEL.id)[2]}
+  else{YR=Math.round((Y0+x/W*(Y1-Y0))/10)*10;if(a)SEL={k:'era',id:a.dataset.era}}
+  render();
+});
+document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{
+  F=b.dataset.f;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b?'true':'false'));render()}));
+function zoom(n){const c=(sc.scrollLeft+sc.clientWidth/2-LW)/W;zi=Math.max(0,Math.min(3,n));render();sc.scrollLeft=zi?c*W+LW-sc.clientWidth/2:0}
+document.getElementById('zi').addEventListener('click',()=>zoom(zi+1));
+document.getElementById('zo').addEventListener('click',()=>zoom(zi-1));
+document.getElementById('zf').addEventListener('click',()=>zoom(0));
+let rt;const ro=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(render,120)});ro.observe(document.body);
+render();
+}
+</script>
+</body>
+</html>
