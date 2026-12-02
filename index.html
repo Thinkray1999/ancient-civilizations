@@ -85,6 +85,10 @@ h2{font:900 24px/1.15 "Noto Serif SC",serif;margin:0 0 10px}
 .det h3{font:900 26px/1.15 "Noto Serif SC",serif;margin:4px 0 10px;color:var(--k)}
 .det p{margin:0 0 8px}
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pl{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.pl b{width:100%;font-size:14px}
+.pl button{font:inherit;font-size:14px;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.pl button.on{background:var(--gold);border-color:var(--gold);color:#1b1712;font-weight:700}
 .tags span{font-size:13px;border:1px solid var(--line);border-radius:12px;padding:1px 10px;background:var(--bg)}
 blockquote{margin:0;font:600 clamp(18px,2.4vw,24px)/1.5 "Noto Serif SC",serif;max-width:40em}
 blockquote cite{display:block;font:400 14px/1.4 "Noto Sans SC",sans-serif;color:var(--mute);margin-top:8px;font-style:normal}
@@ -244,6 +248,7 @@ function render(){
   tr.innerHTML=h;tr.style.height=TH+'px';
   side();drawMap();
 }
+const PIL_EV=()=>['文字','宗教','商业','技术'].includes(F)?EVS.filter(v=>v[4].includes(F)).sort((a,b)=>a[2]-b[2]):[];
 function side(){
   document.getElementById('nowh').textContent='公元'+yl(YR)+'年 · 此时各地';
   document.getElementById('now').innerHTML=LANES.map(l=>{const e=eraAt(l.id,YR);
@@ -253,7 +258,7 @@ function side(){
   if(SEL.k==='ev'){const e=EVS.find(v=>v[0]===SEL.id);t=e[3];ln=e[1];y=yl(e[2])+'年';txt=e[5];tags=e[4]}
   else{const L=SEL.id[0],e=ERAS.filter(v=>v[0]===L)[+SEL.id.slice(1)];t=e[3];ln=L;y=yl(e[1])+'–'+yl(e[2])+'年 · '+e[4];txt=e[5]}
   const d=document.getElementById('det');d.style.setProperty('--k','var(--'+ln+')');
-  d.innerHTML='<p class="yr">'+esc(LANES[li(ln)].n)+' · '+esc(y)+'</p><h3>'+esc(t)+'</h3><p>'+esc(txt)+'</p>'+(tags.length?'<div class="tags">'+tags.map(g=>'<span>'+esc(g)+'</span>').join('')+'</div>':'');
+  d.innerHTML='<p class="yr">'+esc(LANES[li(ln)].n)+' · '+esc(y)+'</p><h3>'+esc(t)+'</h3><p>'+esc(txt)+'</p>'+(tags.length?'<div class="tags">'+tags.map(g=>'<span>'+esc(g)+'</span>').join('')+'</div>':'')+(PIL_EV().length?'<div class="pl"><b>「'+esc(F)+'」相关的全部事件，按时间：</b>'+PIL_EV().map(v=>'<button data-ev="'+v[0]+'"'+(SEL.k==='ev'&&SEL.id===v[0]?' class="on"':'')+'>'+esc(yl(v[2]))+' '+esc(v[3])+'</button>').join('')+'</div>':'');
   document.getElementById('pillar').textContent=PIL[F];
 }
 const SEAS=[
@@ -302,7 +307,12 @@ tr.addEventListener('click',ev=>{
   render();
 });
 document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{
-  F=b.dataset.f;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b?'true':'false'));render()}));
+  F=b.dataset.f;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b?'true':'false'));
+  const L=PIL_EV();if(L.length){SEL={k:'ev',id:L[0][0]};YR=L[0][2]}
+  else if(F==='交往'){SEL={k:'ev',id:'kad'};YR=-1274}
+  render()}));
+document.getElementById('det').addEventListener('click',ev=>{const b=ev.target.closest('button[data-ev]');if(!b)return;SEL={k:'ev',id:b.dataset.ev};YR=EVS.find(v=>v[0]===SEL.id)[2];render();
+  const x=(YR-Y0)/(Y1-Y0)*W+LW;if(x<sc.scrollLeft+LW||x>sc.scrollLeft+sc.clientWidth)sc.scrollLeft=x-sc.clientWidth/2});
 function zoom(n){const c=(sc.scrollLeft+sc.clientWidth/2-LW)/W;zi=Math.max(0,Math.min(3,n));render();sc.scrollLeft=zi?c*W+LW-sc.clientWidth/2:0}
 document.getElementById('zi').addEventListener('click',()=>zoom(zi+1));
 document.getElementById('zo').addEventListener('click',()=>zoom(zi-1));
