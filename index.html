@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>上古文明对照</title>
+<title>世界文明对照</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&display=swap">
 <style>
@@ -18,7 +18,7 @@
 --line:light-dark(#e6e0d6,#2f2b25);--panel:light-dark(#f7f4ee,#1d1a16);--gold:light-dark(#b8860b,#e0b24a);
 --sea:light-dark(#dbe8ef,#1b2a33);--land:light-dark(#f4efe4,#221f1a);--river:light-dark(#5f93b5,#6aa3c7);
 --m:light-dark(#2448a3,#6f8fe0);--e:light-dark(#1f7069,#5cb3aa);--i:light-dark(#ad4422,#e27f5c);--c:light-dark(#566f22,#9fbb63);
---x:light-dark(#56606d,#9aa4b1);--p:light-dark(#7a2a6a,#c578b4);--s:light-dark(#9a3150,#e07a96)}
+--x:light-dark(#56606d,#9aa4b1);--g:light-dark(#1d5a9e,#73a9e6);--r:light-dark(#9e1f24,#e8777a);--n:light-dark(#86652a,#d1b16f);--p:light-dark(#7a2a6a,#c578b4);--s:light-dark(#9a3150,#e07a96)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -96,51 +96,52 @@ blockquote cite{display:block;font:400 14px/1.4 "Noto Sans SC",sans-serif;color:
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.sp{flex-basis:100%;height:0}}
 @media(prefers-reduced-motion:no-preference){.cur{transition:left .35s ease}}
+.tabs{display:flex;flex-wrap:wrap;gap:0;margin:14px 0 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;width:fit-content;max-width:100%}
+.tab{font:inherit;font-size:15px;min-height:46px;padding:0 18px;border:0;border-right:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left;line-height:1.2}
+.tab:last-child{border-right:0}
+.tab small{display:block;font-size:12px;color:var(--mute)}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tab[aria-selected=true] small{color:var(--bg);opacity:.75}
+.tab:disabled{cursor:default;color:var(--mute)}
+.tab:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:18px 32px}
+.qs blockquote{font-size:clamp(17px,2vw,20px)}
 </style>
 </head>
 <body>
 <header class="band">
-<h1>上古文明对照</h1>
-<p class="lead">公元前 3500 到前 500 年。泳道按文明形成的先后排：两河、埃及、印度、中国、赫梯、腓尼基、波斯。点时间轴上任意位置，金线停在那一年，下面的地图会亮起"此时还在"的文明。</p>
-<div class="bar" role="group" aria-label="按文明支柱筛选">
-<button class="chip" data-f="all" aria-pressed="true">全部</button>
-<button class="chip" data-f="文字" aria-pressed="false">文字</button>
-<button class="chip" data-f="宗教" aria-pressed="false">宗教</button>
-<button class="chip" data-f="商业" aria-pressed="false">商业</button>
-<button class="chip" data-f="技术" aria-pressed="false">技术</button>
-<button class="chip" data-f="交往" aria-pressed="false">交往</button>
-<span class="sp"></span>
-<button class="zm" id="zo" aria-label="缩小时间轴">−</button>
-<button class="zm" id="zf">全览</button>
-<button class="zm" id="zi" aria-label="放大时间轴">+</button>
-</div>
+<h1 id="h1">世界文明对照</h1>
+<p class="lead" id="lead"></p>
+<div class="tabs" role="tablist" aria-label="时代" id="tabs"></div>
+<div class="bar" role="group" aria-label="筛选" id="bar"></div>
 <p class="pillar" id="pillar"></p>
 </header>
 <div class="scroll" id="sc"><div class="track" id="tr"></div></div>
 <p class="hint band" style="padding-block:0">默认全览；按 + 放大看细节，放大后左右滑动。年代取通行说法，多为约数；中国一栏是参照。</p>
 <section class="band two">
 <div>
-<h2 id="maph">地域位置</h2>
-<div class="mapw"><div class="map" id="map"><svg id="ms" aria-label="上古文明地域示意图"></svg></div></div>
-<p class="hint">示意图，海岸线是大概的。亮着的是金线那一年还在的文明；虚线箭头是那几十年里发生的征伐。</p>
+<h2>地域位置</h2>
+<div class="mapw"><div class="map" id="map"><svg id="ms" aria-label="文明地域示意图"></svg></div></div>
+<p class="hint">示意图，海岸线是大概的。亮着的是金线那一年还在的文明和当时的中心城市；虚线箭头是那几十年里发生的征伐。</p>
 </div>
 <div><h2 id="nowh">此时各地</h2><ul class="now" id="now"></ul><div class="det" id="det"></div></div>
 </section>
-<section class="band foot">
-<blockquote>意音各成孤岛，字母乘风远航；众神林立，独生一神；工具一换，拿得人就换了。<cite>Thinkray · 上古文明的底座 · 核心洞察</cite></blockquote>
-</section>
+<section class="band foot"><div class="qs" id="qs"></div></section>
 <script>
 {
-const Y0=-3500,Y1=-500;
-const LANES=[
+const ERAS_ALL=[['ancient','上古','前3500–前500'],['classical','古典','前800–公元500'],['medieval','中古','待整理'],['fusion','融合','待整理'],['industrial','工业','待整理']];
+const DATA={
+ancient:{name:'上古',range:[-3500,-500],
+lead:'公元前 3500 到前 500 年。泳道按文明形成的先后排：两河、埃及、印度、中国、赫梯、腓尼基、波斯。点时间轴上任意位置，金线停在那一年，地图会亮起此时还在的文明。',
+lanes:[
 {id:'m',n:'两河',s:'约前3500',g:[44.2,33.2],nl:[47.8,35.4,'start']},
 {id:'e',n:'埃及',s:'约前3100',g:[31.3,27],nl:[28.6,26.2,'end']},
 {id:'i',n:'印度',s:'约前2600',g:[71,29.5],nl:[75.5,33.2,'start']},
 {id:'c',n:'中国',s:'约前2070 · 参照',g:[112,35.2],nl:[112,31.4,'middle']},
 {id:'x',n:'赫梯',s:'约前1650',g:[34.6,39.6],nl:[31.2,39.4,'end']},
 {id:'p',n:'腓尼基',s:'约前1500',g:[35.4,33.8],nl:[33.6,33.4,'end']},
-{id:'s',n:'波斯',s:'约前550',g:[53,30],nl:[55.5,32.6,'start']}];
-const ERAS=[
+{id:'s',n:'波斯',s:'约前550',g:[53,30],nl:[55.5,32.6,'start']}],
+eras:[
 ['m',-3500,-2334,'苏美尔','下游南部 · 城邦','首建城邦；留下三大基石：楔形文字、六十进制、大洪水传说。被阿卡德征服，乌尔第三王朝短暂复兴后消亡。',[['乌尔',46.1,31]]],
 ['m',-2334,-2154,'阿卡德','萨尔贡','萨尔贡征服苏美尔，建立人类首个跨民族帝国。',[['阿卡德',44.3,33.1]]],
 ['m',-2112,-2004,'乌尔复兴','苏美尔','苏美尔人最后一次复兴（乌尔第三王朝），之后退出历史舞台。',[['乌尔',46.1,31]]],
@@ -161,8 +162,8 @@ const ERAS=[
 ['c',-770,-500,'春秋','诸侯争霸','王室衰微，诸侯争霸；铁器开始出现。',[['洛邑',112.45,34.62]]],
 ['x',-1650,-1180,'赫梯','小亚细亚','东地中海较早掌握冶铁的强国；与埃及在卡迭石争霸，约前 1180 年在青铜时代大崩溃中瓦解。',[['哈图沙',34.6,40]]],
 ['p',-1500,-539,'腓尼基城邦','推罗 · 西顿 · 比布鲁斯','分散城邦，没有统一王权；靠航海、殖民与手工业致富。先后向亚述、新巴比伦纳贡换自治，最后归入波斯。',[['推罗',35.2,33.3],['迦太基',10.3,36.8,-814]]],
-['s',-550,-500,'波斯','居鲁士','居鲁士建波斯帝国，先后灭新巴比伦与埃及；信仰善恶二元，宽容被征服者。',[['帕萨尔加德',53.2,30.2]]]];
-const EVS=[
+['s',-550,-500,'波斯','居鲁士','居鲁士建波斯帝国，先后灭新巴比伦与埃及；信仰善恶二元，宽容被征服者。',[['帕萨尔加德',53.2,30.2]]]],
+evs:[
 ['cun','m',-3200,'楔形文字',['文字'],'苏美尔人用芦苇笔在泥板上压出楔形符号。意音文字：以表意为主，也含表音、形声。'],
 ['brz','m',-3000,'青铜冶炼',['技术'],'青铜要铜加锡，锡矿稀少，得靠贸易网。谁控制贸易，谁才铸得起兵器，于是催生了城市与王权。'],
 ['sar','m',-2334,'萨尔贡称霸',[],'阿卡德的萨尔贡征服苏美尔诸城邦，建立首个跨民族帝国。'],
@@ -189,78 +190,106 @@ const EVS=[
 ['tri','p',-850,'向亚述纳贡',['商业'],'用纳贡换取海上商贸自治。'],
 ['car','p',-814,'建迦太基',['商业'],'推罗人在北非建殖民城邦迦太基。'],
 ['ret','s',-539,'犹太人归回',['宗教'],'波斯灭新巴比伦后，犹太人获准归回。之后犹太文献吸收波斯元素：天使、撒旦、末日审判、复活。唯一神信仰由此成形，是信仰史的关键转折。'],
-['zor','s',-520,'二元论',['宗教'],'波斯的光明对黑暗、善对恶，宽容被征服者。']];
-const LINKS=[
+['zor','s',-520,'二元论',['宗教'],'波斯的光明对黑暗、善对恶，宽容被征服者。']],
+links:[
 ['x',-1274,'e','卡迭石'],
 ['x',-1400,'m','铁器东传'],
 ['p',-850,'m','纳贡'],
 ['m',-671,'e','亚述攻入'],
 ['s',-539,'m','灭巴比伦'],
-['s',-525,'e','灭埃及']];
-const PIL={
+['s',-525,'e','灭埃及']],
+filters:['文字','宗教','商业','技术'],
+pil:{
 all:'七条泳道，同一把尺子，按形成先后排。先看同一时刻各家在做什么，再点筛选看四大支柱怎么贯穿；点「交往」会画出文明之间的战争与纳贡。',
 '文字':'意音各成孤岛：楔形、圣书体、甲骨文都不是纯表意，印度河文字至今未破译。腓尼基人剥出纯语音字母，约 22 个符号，识字从此普及，是分水岭。',
 '宗教':'上古普遍是拟人多神，神有情绪会争斗。犹太教确立唯一神，是关键转折；波斯是光明对黑暗的二元论。巴比伦归回后，犹太文献吸收了天使、撒旦、末日审判、复活。',
 '商业':'腓尼基：分散城邦、没有统一王权，靠航海殖民和手工业致富；向亚述、新巴比伦纳贡换自治；字母随商船远航。',
 '技术':'石器人人可得，权力分散；青铜靠锡矿贸易网，控贸易者铸得起兵器，催生城市与王权；铁矿广布，兵器大众化，催生步兵方阵。演进并不同步。',
-'交往':'竖箭头是文明之间的碰撞：战争、纳贡、征服。注意埃及挨的箭头最多：东北的西奈半岛是它唯一的缺口。'};
-let zi=0,F='all',YR=-1754,SEL={k:'ev',id:'ham'};
-const LW=window.innerWidth<600?84:120,LH=112,AX=34;
-const tr=document.getElementById('tr'),sc=document.getElementById('sc'),ms=document.getElementById('ms');
-const PAD=120,ZW=()=>[Math.max(520,sc.clientWidth-LW-PAD-4),1800,2600,3600][zi];
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const yl=y=>'前'+(-y);
-let W=1500;
-const X=y=>(y-Y0)/(Y1-Y0)*W;
-const li=id=>LANES.findIndex(l=>l.id===id);
-const eraAt=(id,y)=>ERAS.find(e=>e[0]===id&&y>=e[1]&&y<e[2]);
-function rows(){
-  const out={};
-  LANES.forEach(l=>{
-    const end=[-1e9,-1e9,-1e9];
-    EVS.filter(e=>e[1]===l.id).sort((a,b)=>a[2]-b[2]).forEach(e=>{const x=X(e[2]),w=e[3].length*13+14;let r=end.findIndex(v=>v<x-8);if(r<0)r=end.indexOf(Math.min(...end));end[r]=x+w;out[e[0]]=r});
-  });
-  return out;
-}
-function render(){
-  W=ZW();
-  tr.style.setProperty('--lw',LW+'px');tr.style.setProperty('--lh',LH+'px');
-  tr.style.width=(LW+W+PAD)+'px';
-  const R=rows(),step=W<900?500:250;
-  let h='<div class="row axis"><div class="ll"></div><div class="lr" style="width:'+(W+PAD)+'px">';
-  for(let y=Y0;y<=Y1-step;y+=step)h+='<div class="tick" style="left:'+X(y)+'px">'+yl(y)+'</div>';
-  h+='</div></div>';
-  LANES.forEach(l=>{
-    h+='<div class="row lane" style="--k:var(--'+l.id+')"><div class="ll"><i style="background:var(--'+l.id+')"></i>'+esc(l.n)+'<small>'+esc(l.s)+'</small></div><div class="lr" style="width:'+(W+PAD)+'px">';
-    ERAS.filter(e=>e[0]===l.id).forEach((e,k)=>{const w=X(e[2])-X(e[1])-2,id=l.id+k;
-      h+='<div class="era'+(SEL.k==='era'&&SEL.id===id?' sel':'')+'" data-era="'+id+'" title="'+esc(e[3]+' '+yl(e[1])+'–'+yl(e[2]))+'" style="left:'+X(e[1])+'px;width:'+w+'px;background:var(--'+l.id+')">'+(w>34?esc(e[3])+(w>160?'<span>'+esc(e[4])+'</span>':''):'')+'</div>'});
-    EVS.filter(e=>e[1]===l.id).forEach(e=>{
-      const dim=F==='交往'||(F!=='all'&&!e[4].includes(F));
-      h+='<div class="ev'+(dim?' dim':'')+(F!=='all'&&!dim?' hot':'')+(SEL.k==='ev'&&SEL.id===e[0]?' sel':'')+'" data-ev="'+e[0]+'" style="left:'+X(e[2])+'px"><b></b><em style="top:'+(16+R[e[0]]*19)+'px">'+esc(e[3])+'</em></div>'});
-    h+='</div></div>';
-  });
-  const TH=AX+LANES.length*LH;
-  h+='<svg class="ov" style="left:'+LW+'px;width:'+W+'px;height:'+TH+'px" viewBox="0 0 '+W+' '+TH+'"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>';
-  if(F==='交往')LINKS.forEach(L=>{const a=li(L[0]),b=li(L[2]),x=X(L[1]),ya=AX+a*LH+(a<b?42:8),yb=AX+b*LH+(a<b?6:44);
-    const cls=F==='交往'?'lk on':(F==='all'?'lk':'lk dim');
-    h+='<g class="'+cls+'" style="color:var(--'+(F==='交往'?'ink':'mute')+')"><line x1="'+x+'" y1="'+ya+'" x2="'+x+'" y2="'+yb+'" stroke-dasharray="5 4" marker-end="url(#ah)"/><text x="'+(x+6)+'" y="'+(yb+(a<b?-8:16))+'">'+esc(L[3])+'</text></g>'});
-  h+='</svg><div class="cur" style="left:'+(LW+X(YR))+'px"><span>'+yl(YR)+'</span></div>';
-  tr.innerHTML=h;tr.style.height=TH+'px';
-  side();drawMap();
-}
-const PIL_EV=()=>['文字','宗教','商业','技术'].includes(F)?EVS.filter(v=>v[4].includes(F)).sort((a,b)=>a[2]-b[2]):[];
-function side(){
-  document.getElementById('nowh').textContent='公元'+yl(YR)+'年 · 此时各地';
-  document.getElementById('now').innerHTML=LANES.map(l=>{const e=eraAt(l.id,YR);
-    const ev=EVS.filter(v=>v[1]===l.id&&Math.abs(v[2]-YR)<=60).sort((a,b)=>Math.abs(a[2]-YR)-Math.abs(b[2]-YR))[0];
-    return '<li style="--k:var(--'+l.id+')"><span class="n">'+esc(l.n)+'</span><span><span class="t">'+(e?esc(e[3]):'—')+'</span> <span class="s">'+(e?esc(e[4]):'空档或尚未登场')+(ev?' · 附近：'+esc(ev[3])+'（'+yl(ev[2])+'）':'')+'</span></span></li>'}).join('');
-  let t,ln,y,txt,tags=[];
-  if(SEL.k==='ev'){const e=EVS.find(v=>v[0]===SEL.id);t=e[3];ln=e[1];y=yl(e[2])+'年';txt=e[5];tags=e[4]}
-  else{const L=SEL.id[0],e=ERAS.filter(v=>v[0]===L)[+SEL.id.slice(1)];t=e[3];ln=L;y=yl(e[1])+'–'+yl(e[2])+'年 · '+e[4];txt=e[5]}
-  const d=document.getElementById('det');d.style.setProperty('--k','var(--'+ln+')');
-  d.innerHTML='<p class="yr">'+esc(LANES[li(ln)].n)+' · '+esc(y)+'</p><h3>'+esc(t)+'</h3><p>'+esc(txt)+'</p>'+(tags.length?'<div class="tags">'+tags.map(g=>'<span>'+esc(g)+'</span>').join('')+'</div>':'')+(PIL_EV().length?'<div class="pl"><b>「'+esc(F)+'」相关的全部事件，按时间：</b>'+PIL_EV().map(v=>'<button data-ev="'+v[0]+'"'+(SEL.k==='ev'&&SEL.id===v[0]?' class="on"':'')+'>'+esc(yl(v[2]))+' '+esc(v[3])+'</button>').join('')+'</div>':'');
-  document.getElementById('pillar').textContent=PIL[F];
-}
+'交往':'竖箭头是文明之间的碰撞：战争、纳贡、征服。注意埃及挨的箭头最多：东北的西奈半岛是它唯一的缺口。'},
+quote:[['意音各成孤岛，字母乘风远航；众神林立，独生一神；工具一换，拿得人就换了。','上古文明的底座']],
+map:{A0:45.5,A1:14},def:{yr:-1754,sel:'ham'}},
+classical:{name:'古典',range:[-800,500],title:'古典',
+lead:'约公元前 800 年到公元 500 年。希腊城邦、罗马、波斯、印度、中国并排往前走，北方草原的游牧族群自东向西不断施压。点时间轴任意位置，看此时各地。',
+lanes:[
+{id:'g',n:'希腊',s:'城邦 · 马其顿',nl:[21,35,'middle']},
+{id:'r',n:'罗马',s:'约前753',nl:[12,45,'middle']},
+{id:'s',n:'波斯',s:'延续自上古',nl:[56,33.5,'start']},
+{id:'i',n:'印度',s:'列国 · 孔雀 · 笈多',nl:[81,29.8,'middle']},
+{id:'c',n:'中国',s:'参照',nl:[112,31.4,'middle']},
+{id:'n',n:'草原游牧',s:'外部压力源',nl:[70,50,'middle']}],
+eras:[
+['g',-800,-490,'城邦兴起','小规模共同体','斯巴达、雅典等独立城邦林立。雅典民主只限成年男公民，排除奴隶、外邦人与妇女。',[['雅典',23.7,38],['斯巴达',22.4,37.1]]],
+['g',-490,-338,'希波与内耗','抗波斯 · 伯罗奔尼撒','战时联手顶住波斯；战后雅典与斯巴达长期内耗。希腊城邦不愿改造共同体规则，难以融合异族。',[['雅典',23.7,38],['斯巴达',22.4,37.1]]],
+['g',-338,-323,'马其顿','亚历山大东征','北方王权国家（不是城邦）马其顿控制希腊；亚历山大降埃及、灭第一波斯，打到印度河，版图跨欧亚非。马其顿本土在今希腊北部，不等于今天的北马其顿共和国。',[['佩拉',22.5,40.8],['巴比伦',44.4,32.5]]],
+['g',-323,-30,'希腊化王国','速裂三块','亚历山大一死，帝国裂为托勒密埃及、塞琉古、安提柯马其顿三块。征服只是一次性军事成果，缺稳定治理与融合制度。',[['亚历山大港',29.9,31.2],['安条克',36.2,36.2]]],
+['r',-753,-509,'王政','传说建城','罗马建城与王政时代。',[['罗马',12.5,41.9]]],
+['r',-509,-27,'共和','同盟 → 称霸 → 独裁','贵族平民持续斗争、持续妥协，磨出规则；凭同盟制度统一意大利，再胜迦太基、东吞马其顿与希腊，称霸地中海。疆域膨胀，财富与奴隶涌入，贫富分化，旧共和体制难以承载。',[['罗马',12.5,41.9]]],
+['r',-27,395,'帝国','元首制','屋大维保留共和外壳，开启帝国时代。撑住帝国的是行政、军队、税收、法律四大支柱：个人是变量，制度框架才是常量。',[['罗马',12.5,41.9]]],
+['r',395,476,'西罗马晚期','内外夹击','东西分治。内部矛盾层层堆积，制度韧性逼近极限；外部游牧挤压日耳曼族群涌入，西罗马在动荡中灭亡。东罗马延续到中古。',[['罗马',12.5,41.9],['君士坦丁堡',29,41]]],
+['s',-800,-550,'米底等','波斯兴起前','伊朗高原上米底等王国，波斯尚未统一。',[]],
+['s',-550,-330,'第一波斯','阿契美尼德','居鲁士建立的大帝国，横跨三洲；西进与希腊城邦交战，最终亡于亚历山大。',[['波斯波利斯',52.9,29.9]]],
+['s',-247,224,'帕提亚','安息','波斯人再次复兴，与罗马在东方长期对峙。',[['泰西封',44.6,33.1]]],
+['s',224,500,'萨珊波斯','最后的前伊斯兰帝国','波斯又一次复兴，是伊斯兰之前的最后一个波斯帝国，后来亡于阿拉伯。',[['泰西封',44.6,33.1]]],
+['i',-800,-600,'吠陀晚期','种姓固化','雅利安人迁入后，种姓秩序逐步固化，成为古典印度思想生长的底座。',[['恒河上游',78,29.6]]],
+['i',-600,-322,'列国时代','小国林立','十六雄国等小国林立、更迭频繁，没形成希腊城邦或罗马那样持续迭代的政治制度。思想却大爆发：佛陀就在这时。',[['摩揭陀',85.1,25.6]]],
+['i',-322,-185,'孔雀王朝','阿育王','印度第一个大一统王朝；阿育王皈依佛教，派人向外弘法。',[['华氏城',85.1,25.6]]],
+['i',-185,320,'分裂与贵霜','政权更迭','北方贵霜等外来政权与本土小国交替。佛教向中亚、中国传播，婆罗门教在本土继续演化。',[['华氏城',85.1,25.6],['白沙瓦',71.6,34]]],
+['i',320,500,'笈多王朝','古典黄金期','印度教逐渐成形，文学、数学繁荣。',[['华氏城',85.1,25.6]]],
+['c',-800,-770,'西周末','礼乐宗法','西周晚期，前771年镐京陷落。',[['镐京',108.9,34.2]]],
+['c',-770,-476,'春秋','诸侯争霸','王室衰微，诸侯争霸；孔子生活在这个时代。',[['洛邑',112.45,34.62],['曲阜',117,35.6]]],
+['c',-475,-221,'战国','变法争雄','各国变法，百家争鸣。',[['咸阳',108.7,34.35]]],
+['c',-221,-206,'秦','大一统','秦统一六国，郡县制。',[['咸阳',108.7,34.35]]],
+['c',-206,220,'汉','与匈奴对峙','汉朝与北方匈奴长期对峙，张骞出使西域，丝绸之路开通。',[['长安',108.9,34.3],['洛阳',112.45,34.62]]],
+['c',220,420,'三国两晋','分裂','汉亡后长期分裂，北方游牧族群南下。',[['洛阳',112.45,34.62],['建康',118.8,32.05]]],
+['c',420,500,'南北朝','南北对峙','北方由游牧出身的王朝统治，与南朝对峙。',[['平城',113.3,40.1],['建康',118.8,32.05]]],
+['n',-800,-300,'斯基泰','西段草原','黑海北岸的骑马民族，善骑射，与波斯、希腊都有交锋。',[['黑海北岸',35,47.5]]],
+['n',-209,48,'匈奴','东段草原','冒顿统一草原，与汉朝长期拉锯。游牧不靠城市与成文制度，靠部落与骑射，机动迅捷。',[['龙城',102,47.5]]],
+['n',48,370,'西迁','多米诺挤压','匈奴分裂，北匈奴受汉打击西迁。东端受压就向西挪，形成自东向西的挤压链。',[['北匈奴西迁',75,48.5]]],
+['n',370,469,'匈人','压向罗马','匈人出现在欧洲，逼得哥特等日耳曼族群向西、向南逃进罗马境内；阿提拉一度横扫。',[['潘诺尼亚',19,47],['黑海北岸',35,47.5]]]],
+evs:[
+['dem','g',-508,'雅典民主改革',['制度'],'克里斯提尼改革，雅典民主成形。民主只限成年男公民，排除奴隶、外邦人与妇女。'],
+['grp','g',-480,'萨拉米斯海战',['扩张'],'希波战争中希腊城邦联手顶住波斯。'],
+['pel','g',-431,'伯罗奔尼撒战争',[],'雅典与斯巴达内耗近三十年，希腊城邦元气大伤。'],
+['soc','g',-399,'苏格拉底之死',['思想'],'轴心时代的一支，与佛陀、孔子大致同期。'],
+['ale','g',-334,'亚历山大东征',['扩张'],'降埃及、灭第一波斯，一路打到印度河。'],
+['spl','g',-323,'亚历山大去世',['制度'],'没有可妥协、可迭代的制度，他一死帝国就裂成三块。城邦模式规模天花板很低，单靠武力做大，扩张之后必然瓦解。'],
+['plb','r',-494,'平民撤离',['制度'],'贵族平民斗争的开端之一，平民争到保民官。罗马的路数是持续妥协、磨合规则。'],
+['twt','r',-450,'十二铜表法',['制度'],'罗马第一部成文法，法律支柱的起点。'],
+['pun','r',-264,'布匿战争',['扩张'],'与迦太基三次大战，胜后控制西地中海。'],
+['crt','r',-146,'灭迦太基 · 吞希腊',['扩张'],'同一年攻灭迦太基、摧毁科林斯，东方的马其顿与希腊并入罗马。'],
+['cae','r',-44,'凯撒遇刺',['制度'],'凯撒是共和框架内的独裁者，内战掌大权但没废共和；遇刺后局势再乱。'],
+['aug','r',-27,'屋大维称奥古斯都',['制度'],'凯撒的甥孙兼养子，帝国第一位元首，留着共和外壳开启帝国。'],
+['egy','r',-30,'吞并埃及',['扩张'],'托勒密埃及亡，希腊化王国最后一块并入罗马。'],
+['tra','r',117,'版图最大',['扩张'],'图拉真时期帝国疆域达到顶峰。坏皇帝也难让帝国立刻崩溃，制度在撑着。'],
+['adr','r',378,'阿德里安堡之战',['游牧'],'被匈人逼进罗马境内的哥特人击败罗马大军。'],
+['wfa','r',476,'西罗马灭亡',['游牧','制度'],'日耳曼将领废黜最后一位西罗马皇帝。内因积弊叠加外部游牧挤压。'],
+['cyr','s',-539,'居鲁士入巴比伦',['扩张'],'第一波斯灭新巴比伦，放犹太人归回（接上古那条线）。'],
+['gau','s',-330,'第一波斯灭亡',['扩张'],'亡于亚历山大。'],
+['car2','s',-53,'卡莱之战',['扩张'],'帕提亚大败罗马克拉苏，东方战线从此僵持。'],
+['sas','s',224,'萨珊建立',[],'波斯第三次复兴。'],
+['bud','i',-500,'佛陀',['思想'],'质疑婆罗门特权与祭祀权威，提出新的解脱道路。古典印度思想的生命力强于世俗国家组织。'],
+['ind','i',-326,'亚历山大至印度河',['扩张'],'东征的尽头，部下不愿再走，回师。'],
+['aso','i',-260,'阿育王皈依佛教',['思想'],'佛教从此向外广泛传播。'],
+['hin','i',-200,'婆罗门教演化',['思想'],'扎根本土，持续吸收演化，维系精神与社会秩序，成为印度教的前身。'],
+['con','c',-500,'孔子',['思想'],'轴心时代的一支，与佛陀、苏格拉底大致同期。'],
+['qin','c',-221,'秦统一',['制度'],'郡县制、统一文字度量衡。'],
+['zqn','c',-138,'张骞出使西域',['扩张'],'丝绸之路开通的起点。'],
+['han','c',-200,'白登之围',['游牧'],'刘邦被匈奴围困，此后汉初对匈奴和亲。'],
+['mod','n',-209,'冒顿统一匈奴',['游牧'],'草原东段出现强大的游牧联盟。'],
+['nsp','n',48,'匈奴分裂',['游牧'],'南匈奴归附汉，北匈奴日后被击败西迁。'],
+['hun','n',375,'匈人西进',['游牧'],'压迫哥特人渡多瑙河进入罗马。游牧未必直接灭大帝国，却长期消耗国力。'],
+['att','n',451,'阿提拉入侵高卢',['游牧'],'匈人王阿提拉兵锋直达西欧。']],
+links:[['s',-480,'g','希波战争'],['g',-330,'s','灭第一波斯'],['g',-326,'i','抵印度河'],['r',-146,'g','吞并希腊'],['s',-53,'r','卡莱之战'],['n',-200,'c','白登之围'],['n',376,'r','匈人西压']],
+filters:['制度','思想','扩张','游牧'],
+pil:{all:'六条泳道，同一把尺子。先看同一时刻各家在做什么，再点筛选看你总结的几条主线；点「交往」画出文明之间的战争。',
+'制度':'希腊城邦不愿改造共同体规则，难融异族；马其顿借希腊文化，却缺吸纳迭代的制度韧性；罗马愿持续妥协、吸纳新成员、调整规则，靠行政、军队、税收、法律四大支柱撑住。个人是变量，制度框架才是常量。',
+'思想':'轴心时代：佛陀、孔子、苏格拉底、犹太先知大致同期出现。希腊重城邦秩序，罗马重国家制度，印度重精神秩序；古典印度思想的生命力强过世俗国家组织。',
+'扩张':'城邦模式规模天花板很低。亚历山大单靠武力做大，死后就裂成三块；罗马走的是同盟 → 称霸 → 独裁 → 元首制，扩张带来财富和奴隶，也拉大了贫富分化。',
+'游牧':'游牧善骑射、机动快，东端受压就向西迁，形成自东向西的多米诺挤压链。未必直接灭掉大帝国，却长期抽干国力，催化了西罗马的崩解，也是中古大迁徙的伏笔。',
+'交往':'竖箭头是文明之间的战争与征服。注意波斯和希腊、罗马之间来回的箭头，还有草原一路向西、向南的压力。'},
+quote:[['城邦模式规模天花板很低；单纯靠武力强行做大，没有可妥协、可迭代的制度，扩张之后必然瓦解。','波斯 · 希腊 · 马其顿'],['支撑罗马长久运行的，是行政、军队、税收、法律的机制韧性：个人是变量，制度框架才是常量。','罗马'],['古典印度思想的生命力强于世俗国家组织能力：在固有种姓基座之上，长出深邃的精神秩序。','古典印度'],['欧亚草原游牧是古典世界长期的外部压力源：自东向西层层挤压，消耗帝国国力，并催化了西罗马的崩解。','草原游牧']],
+map:{A0:53,A1:14},def:{yr:-334,sel:'ale'}}
+};
 const SEAS=[
 [[5,38],[10,37.5],[12,38],[15,38.2],[16,40],[18.5,40.2],[19.5,41.8],[20.5,39],[22.5,37],[23.5,38.5],[22.8,40.5],[26.2,40.6],[27,38.5],[28,36.8],[30.5,36.4],[32.8,36.1],[36,36.8],[35.8,34.5],[35,33],[34.3,31.3],[32.3,31.2],[31,31.6],[29.8,31.2],[25.5,31.6],[20.2,32.4],[19.8,30.6],[15.5,31.3],[11,33.4],[10.2,36.8],[5,37]],
 [[27.6,41.3],[28.2,43.7],[30,45],[33.5,44.6],[36.8,45],[39.5,44],[41.6,41.6],[37,41.1],[33.5,42],[30,41.2]],
@@ -276,49 +305,122 @@ const RIVERS=[
 [[40.2,38.3],[42.2,37.1],[43.2,36.3],[43.6,34.6],[44.4,33.3],[46.2,32],[47.6,30.4]],
 [[75,35.5],[73,34.6],[72,33],[71.3,30.6],[69.8,28],[68.3,25.6],[67.6,24.2]],
 [[78.2,30],[79.6,27.2],[82.6,25.3],[85.2,25.6],[88,24],[89.4,22.4]],
-[[101,35.5],[103.7,36],[106,38.6],[107,40.6],[110,40.5],[110.5,38],[110.4,35],[113,34.8],[116,35.9],[118.4,37.7]]];
-const SEALAB=[['地中海',18,34.6],['红海',37.8,20.8],['波斯湾',51.3,27.6],['阿拉伯海',63,17],['孟加拉湾',88,17.5],['黑海',35,43.3],['尼罗河',28.4,22.6],['印度河',67.4,24.2],['黄河',103.5,38.5]];
+[[101,35.5],[103.7,36],[106,38.6],[107,40.6],[110,40.5],[110.5,38],[110.4,35],[113,34.8],[116,35.9],[118.4,37.7]]].concat([
+[[8.2,48],[11,48.8],[13,48.5],[16.4,48.2],[19,47.5],[19,45],[22,44.6],[25,43.7],[28,44.5],[29.6,45.2]],
+[[9.5,47.6],[7.6,47.6],[8.2,49],[7.6,50.4],[6.9,51],[6,51.8]]]);
+const SEALAB=[['地中海',18,34.6],['红海',37.8,20.8],['波斯湾',51.3,27.6],['阿拉伯海',63,17],['孟加拉湾',88,17.5],['黑海',35,43.3],['尼罗河',28.4,22.6],['印度河',67.4,24.2],['黄河',103.5,38.5]].concat([['多瑙河',17,49.3]]);
+let ERA='ancient',D,Y0,Y1,LANES,ERAS,EVS,LINKS,PIL,zi=0,F='all',YR,SEL;
+const LW=window.innerWidth<600?84:120,LH=112,AX=34;
+const tr=document.getElementById('tr'),sc=document.getElementById('sc'),ms=document.getElementById('ms');
+const PAD=120,ZW=()=>[Math.max(520,sc.clientWidth-LW-PAD-4),1800,2600,3600][zi];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yl=y=>y<0?'前'+(-y):'公元'+y;
+let W=1500;
+const X=y=>(y-Y0)/(Y1-Y0)*W;
+const li=id=>LANES.findIndex(l=>l.id===id);
+const eraAt=(id,y)=>ERAS.find(e=>e[0]===id&&y>=e[1]&&y<e[2]);
+const PIL_EV=()=>D.filters.includes(F)?EVS.filter(v=>v[4].includes(F)).sort((a,b)=>a[2]-b[2]):[];
+function setEra(k){
+  if(!DATA[k])k='ancient';ERA=k;D=DATA[k];[Y0,Y1]=D.range;LANES=D.lanes;ERAS=D.eras;EVS=D.evs;LINKS=D.links;PIL=D.pil;
+  F='all';zi=0;YR=D.def.yr;SEL={k:'ev',id:D.def.sel};
+  document.getElementById('h1').textContent=D.name+'文明对照';document.title=D.name+'文明对照';
+  document.getElementById('lead').textContent=D.lead;
+  document.getElementById('tabs').innerHTML=ERAS_ALL.map(e=>'<button class="tab" role="tab" data-era="'+e[0]+'" aria-selected="'+(e[0]===k)+'"'+(DATA[e[0]]?'':' disabled')+'>'+e[1]+'<small>'+e[2]+'</small></button>').join('');
+  document.getElementById('bar').innerHTML=['all'].concat(D.filters,['交往']).map(f=>'<button class="chip" data-f="'+f+'" aria-pressed="'+(f==='all')+'">'+(f==='all'?'全部':f)+'</button>').join('')+'<span class="sp"></span><button class="zm" id="zo" aria-label="缩小时间轴">−</button><button class="zm" id="zf">全览</button><button class="zm" id="zi" aria-label="放大时间轴">+</button>';
+  document.getElementById('qs').innerHTML=D.quote.map(q=>'<blockquote>'+esc(q[0])+'<cite>Thinkray · '+esc(q[1])+' · 核心论点</cite></blockquote>').join('');
+  render();sc.scrollLeft=0;
+}
+function rows(){
+  const out={};
+  LANES.forEach(l=>{
+    const end=[-1e9,-1e9,-1e9];
+    EVS.filter(e=>e[1]===l.id).sort((a,b)=>a[2]-b[2]).forEach(e=>{const x=X(e[2]),w=e[3].length*13+14;let r=end.findIndex(v=>v<x-8);if(r<0)r=end.indexOf(Math.min(...end));end[r]=x+w;out[e[0]]=r});
+  });
+  return out;
+}
+function nice(){const span=Y1-Y0,n=W/110;for(const s of [50,100,200,250,500,1000])if(span/s<=n)return s;return 1000}
+function render(){
+  W=ZW();
+  tr.style.setProperty('--lw',LW+'px');tr.style.setProperty('--lh',LH+'px');
+  tr.style.width=(LW+W+PAD)+'px';
+  const R=rows(),step=nice();
+  let h='<div class="row axis"><div class="ll"></div><div class="lr" style="width:'+(W+PAD)+'px">';
+  for(let y=Math.ceil(Y0/step)*step;y<Y1;y+=step)h+='<div class="tick" style="left:'+X(y)+'px">'+(y===0?'公元元年':yl(y))+'</div>';
+  h+='</div></div>';
+  LANES.forEach(l=>{
+    h+='<div class="row lane" style="--k:var(--'+l.id+')"><div class="ll"><i style="background:var(--'+l.id+')"></i>'+esc(l.n)+'<small>'+esc(l.s)+'</small></div><div class="lr" style="width:'+(W+PAD)+'px">';
+    ERAS.filter(e=>e[0]===l.id).forEach((e,k)=>{const w=X(e[2])-X(e[1])-2,id=l.id+k;
+      h+='<div class="era'+(SEL.k==='era'&&SEL.id===id?' sel':'')+'" data-era="'+id+'" title="'+esc(e[3]+' '+yl(e[1])+'–'+yl(e[2]))+'" style="left:'+X(e[1])+'px;width:'+w+'px;background:var(--'+l.id+')">'+(w>34?esc(e[3])+(w>160?'<span>'+esc(e[4])+'</span>':''):'')+'</div>'});
+    EVS.filter(e=>e[1]===l.id).forEach(e=>{
+      const dim=F==='交往'||(F!=='all'&&!e[4].includes(F));
+      h+='<div class="ev'+(dim?' dim':'')+(F!=='all'&&!dim?' hot':'')+(SEL.k==='ev'&&SEL.id===e[0]?' sel':'')+'" data-ev="'+e[0]+'" style="left:'+X(e[2])+'px"><b></b><em style="top:'+(16+R[e[0]]*19)+'px">'+esc(e[3])+'</em></div>'});
+    h+='</div></div>';
+  });
+  const TH=AX+LANES.length*LH;
+  h+='<svg class="ov" style="left:'+LW+'px;width:'+W+'px;height:'+TH+'px" viewBox="0 0 '+W+' '+TH+'"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>';
+  if(F==='交往')LINKS.forEach(L=>{const a=li(L[0]),b=li(L[2]),x=X(L[1]),ya=AX+a*LH+(a<b?42:8),yb=AX+b*LH+(a<b?6:44);
+    h+='<g class="lk on" style="color:var(--ink)"><line x1="'+x+'" y1="'+ya+'" x2="'+x+'" y2="'+yb+'" stroke-dasharray="5 4" marker-end="url(#ah)"/><text x="'+(x+6)+'" y="'+(yb+(a<b?-8:16))+'">'+esc(L[3])+'</text></g>'});
+  h+='</svg><div class="cur" style="left:'+(LW+X(YR))+'px"><span>'+yl(YR)+'</span></div>';
+  tr.innerHTML=h;tr.style.height=TH+'px';
+  side();drawMap();
+}
+function side(){
+  document.getElementById('nowh').textContent=(YR<0?'公元':'')+yl(YR)+'年 · 此时各地';
+  document.getElementById('now').innerHTML=LANES.map(l=>{const e=eraAt(l.id,YR);
+    const ev=EVS.filter(v=>v[1]===l.id&&Math.abs(v[2]-YR)<=(Y1-Y0)/50).sort((a,b)=>Math.abs(a[2]-YR)-Math.abs(b[2]-YR))[0];
+    return '<li style="--k:var(--'+l.id+')"><span class="n">'+esc(l.n)+'</span><span><span class="t">'+(e?esc(e[3]):'—')+'</span> <span class="s">'+(e?esc(e[4]):'空档或尚未登场')+(ev?' · 附近：'+esc(ev[3])+'（'+yl(ev[2])+'）':'')+'</span></span></li>'}).join('');
+  let t,ln,y,txt,tags=[];
+  if(SEL.k==='ev'){const e=EVS.find(v=>v[0]===SEL.id);t=e[3];ln=e[1];y=yl(e[2])+'年';txt=e[5];tags=e[4]}
+  else{const L=SEL.id[0],e=ERAS.filter(v=>v[0]===L)[+SEL.id.slice(1)];t=e[3];ln=L;y=yl(e[1])+'–'+yl(e[2])+'年 · '+e[4];txt=e[5]}
+  const d=document.getElementById('det');d.style.setProperty('--k','var(--'+ln+')');
+  const P=PIL_EV();
+  d.innerHTML='<p class="yr">'+esc(LANES[li(ln)].n)+' · '+esc(y)+'</p><h3>'+esc(t)+'</h3><p>'+esc(txt)+'</p>'+(tags.length?'<div class="tags">'+tags.map(g=>'<span>'+esc(g)+'</span>').join('')+'</div>':'')+(P.length?'<div class="pl"><b>「'+esc(F)+'」相关的全部事件，按时间：</b>'+P.map(v=>'<button data-ev="'+v[0]+'"'+(SEL.k==='ev'&&SEL.id===v[0]?' class="on"':'')+'>'+esc(yl(v[2]))+' '+esc(v[3])+'</button>').join('')+'</div>':'');
+  document.getElementById('pillar').textContent=PIL[F];
+}
 function drawMap(){
-  const Wm=ms.parentNode.clientWidth,Hm=Math.round(Wm/2.55);
-  const L0=4,L1=126,A0=45.5,A1=14;
+  const Wm=ms.parentNode.clientWidth,A0=D.map.A0,A1=D.map.A1,L0=4,L1=126;
+  const Hm=Math.round(Wm*(A0-A1)/(L1-L0)*1.18);
   const P=(lo,la)=>[((lo-L0)/(L1-L0)*Wm).toFixed(1),((A0-la)/(A0-A1)*Hm).toFixed(1)];
   const pts=a=>a.map(p=>P(p[0],p[1]).join(',')).join(' ');
   let h='<rect class="lnd" width="'+Wm+'" height="'+Hm+'"/>';
   SEAS.forEach(s=>h+='<polygon class="sea" points="'+pts(s)+'"/>');
   RIVERS.forEach(r=>h+='<polyline class="riv" points="'+pts(r)+'"/>');
-  SEALAB.forEach(s=>{const p=P(s[1],s[2]);h+='<text class="sl" x="'+p[0]+'" y="'+p[1]+'" text-anchor="middle">'+s[0]+'</text>'});
-  LANES.forEach(l=>{const era=eraAt(l.id,YR),on=!!era,g=P(l.g[0],l.g[1]),nl=P(l.nl[0],l.nl[1]);
+  SEALAB.forEach(s=>{if(s[2]>A0-1)return;const p=P(s[1],s[2]);h+='<text class="sl" x="'+p[0]+'" y="'+p[1]+'" text-anchor="middle">'+s[0]+'</text>'});
+  const cen={};
+  LANES.forEach(l=>{const era=eraAt(l.id,YR),on=!!era,cs=on?(era[6]||[]).filter(c=>!c[3]||YR>=c[3]):[];
+    const gc=cs.length?[cs[0][1],cs[0][2]]:(l.g||l.nl);cen[l.id]=gc;const g=P(gc[0],gc[1]),nl=P(l.nl[0],l.nl[1]);
     h+='<g class="rg'+(on?'':' off')+'">'+(on?'<circle cx="'+g[0]+'" cy="'+g[1]+'" r="'+Math.max(14,Wm/36).toFixed(1)+'" fill="var(--'+l.id+')" opacity=".2"/>':'');
-    if(on)era[6].filter(c=>!c[3]||YR>=c[3]).forEach(c=>{const p=P(c[1],c[2]);h+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.5" fill="var(--'+l.id+')"/><text x="'+(+p[0]+7)+'" y="'+(+p[1]+4)+'">'+esc(c[0])+'</text>'});
+    cs.forEach(c=>{const p=P(c[1],c[2]);h+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.5" fill="var(--'+l.id+')"/><text x="'+(+p[0]+7)+'" y="'+(+p[1]+4)+'">'+esc(c[0])+'</text>'});
     h+='<text x="'+nl[0]+'" y="'+nl[1]+'" text-anchor="'+l.nl[2]+'" style="font-weight:700;font-size:15px;fill:var(--'+l.id+')">'+esc(l.n)+(on?' · '+esc(era[3]):'')+'</text></g>'});
-  LINKS.filter(L=>Math.abs(L[1]-YR)<=60).forEach(L=>{const a=LANES[li(L[0])].g,b=LANES[li(L[2])].g;const p=P(a[0],a[1]),q=P(b[0],b[1]);
+  LINKS.filter(L=>Math.abs(L[1]-YR)<=(Y1-Y0)/50).forEach(L=>{const a=cen[L[0]],b=cen[L[2]];if(!a||!b)return;const p=P(a[0],a[1]),q=P(b[0],b[1]);
     const mx=(+p[0]+ +q[0])/2,my=Math.min(+p[1],+q[1])-Hm*.12;
     h+='<path class="ar" d="M'+p[0]+' '+p[1]+' Q'+mx.toFixed(1)+' '+my.toFixed(1)+' '+q[0]+' '+q[1]+'" marker-end="url(#mah)"/><text x="'+mx.toFixed(1)+'" y="'+(my+4).toFixed(1)+'" text-anchor="middle" style="font-weight:700">'+esc(L[3])+'</text>'});
-  h+='<text class="yr" x="14" y="'+(Hm-14)+'">公元'+yl(YR)+'年</text>';
+  h+='<text class="yr" x="14" y="'+(Hm-14)+'">'+(YR<0?'公元':'')+yl(YR)+'年</text>';
   ms.setAttribute('viewBox','0 0 '+Wm+' '+Hm);ms.setAttribute('height',Hm);
   ms.innerHTML='<defs><marker id="mah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>'+h;
 }
 tr.addEventListener('click',ev=>{
   const lr=tr.querySelector('.lane .lr');if(!lr)return;
-  const x=ev.clientX-lr.getBoundingClientRect().left;if(x<0)return;
+  const x=ev.clientX-lr.getBoundingClientRect().left;if(x<0||x>W)return;
   const e=ev.target.closest('.ev'),a=ev.target.closest('.era');
   if(e){SEL={k:'ev',id:e.dataset.ev};YR=EVS.find(v=>v[0]===SEL.id)[2]}
-  else{YR=Math.round((Y0+x/W*(Y1-Y0))/10)*10;if(a)SEL={k:'era',id:a.dataset.era}}
+  else{YR=Math.round((Y0+x/W*(Y1-Y0))/10)*10;if(YR===0)YR=1;if(a)SEL={k:'era',id:a.dataset.era}}
   render();
 });
-document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{
+document.getElementById('bar').addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  if(b.id==='zi')return zoom(zi+1);if(b.id==='zo')return zoom(zi-1);if(b.id==='zf')return zoom(0);
   F=b.dataset.f;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b?'true':'false'));
   const L=PIL_EV();if(L.length){SEL={k:'ev',id:L[0][0]};YR=L[0][2]}
-  else if(F==='交往'){SEL={k:'ev',id:'kad'};YR=-1274}
-  render()}));
+  else if(F==='交往'&&LINKS.length){const k=LINKS[0];YR=k[1];const m=EVS.find(v=>v[2]===k[1]);if(m)SEL={k:'ev',id:m[0]}}
+  render()});
+document.getElementById('tabs').addEventListener('click',ev=>{const b=ev.target.closest('button[data-era]');if(!b||b.disabled)return;try{history.replaceState(null,'','#'+b.dataset.era)}catch(e){}setEra(b.dataset.era)});
 document.getElementById('det').addEventListener('click',ev=>{const b=ev.target.closest('button[data-ev]');if(!b)return;SEL={k:'ev',id:b.dataset.ev};YR=EVS.find(v=>v[0]===SEL.id)[2];render();
-  const x=(YR-Y0)/(Y1-Y0)*W+LW;if(x<sc.scrollLeft+LW||x>sc.scrollLeft+sc.clientWidth)sc.scrollLeft=x-sc.clientWidth/2});
+  const x=X(YR)+LW;if(x<sc.scrollLeft+LW||x>sc.scrollLeft+sc.clientWidth)sc.scrollLeft=x-sc.clientWidth/2});
 function zoom(n){const c=(sc.scrollLeft+sc.clientWidth/2-LW)/W;zi=Math.max(0,Math.min(3,n));render();sc.scrollLeft=zi?c*W+LW-sc.clientWidth/2:0}
-document.getElementById('zi').addEventListener('click',()=>zoom(zi+1));
-document.getElementById('zo').addEventListener('click',()=>zoom(zi-1));
-document.getElementById('zf').addEventListener('click',()=>zoom(0));
+window.addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(DATA[k]&&k!==ERA)setEra(k)});
 let rt;const ro=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(render,120)});ro.observe(document.body);
-render();
+setEra(location.hash.slice(1));
 }
 </script>
 </body>
